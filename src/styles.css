@@ -1,38 +1,70 @@
-:root { --red:#b3122b; --ink:#1d1416; --mut:#6b5d60; --bg:#faf6f5; --line:#e6d9d7; --wa:#1f8f4e; }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
-.app { max-width:520px; margin:0 auto; padding:0 14px 40px; }
-header { padding:22px 0 10px; }
-h1 { margin:0; font-size:1.7rem; color:var(--red); letter-spacing:-.02em; }
-header p { margin:2px 0 0; color:var(--mut); }
-nav { display:flex; gap:6px; margin:10px 0 14px; }
-nav button { flex:1; padding:10px 6px; border:1px solid var(--line); background:#fff; border-radius:8px; font:inherit; font-weight:600; color:var(--mut); }
-nav button.on { background:var(--red); border-color:var(--red); color:#fff; }
-.panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; display:flex; flex-direction:column; gap:10px; }
-h2 { margin:0; font-size:1.1rem; }
-.sec { margin:18px 0 8px; }
-input, select { padding:12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; width:100%; }
-input:focus, select:focus, button:focus-visible, .btn:focus-visible { outline:3px solid #f1a5b0; outline-offset:1px; }
-.big { padding:15px; background:var(--red); color:#fff; border:0; border-radius:8px; font:inherit; font-weight:700; font-size:1.05rem; }
-.big:disabled { opacity:.6; }
-.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:10px; }
-.row { display:flex; gap:12px; align-items:center; }
-.row > div { flex:1; }
-.group { min-width:52px; text-align:center; background:var(--red); color:#fff; font-weight:800; padding:10px 6px; border-radius:8px; }
-.muted { color:var(--mut); font-size:.9rem; }
-.actions { display:flex; gap:8px; margin-top:12px; }
-.btn { flex:1; text-align:center; padding:12px 8px; background:var(--ink); color:#fff; border:0; border-radius:8px; font:inherit; font-weight:600; text-decoration:none; }
-.btn.wa { background:var(--wa); }
-.btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
-.wide { display:block; margin-top:6px; }
-.check { display:flex; gap:10px; align-items:flex-start; font-size:.9rem; color:var(--mut); }
-.check input { width:auto; margin-top:4px; }
-.note { margin:0; color:var(--wa); font-weight:600; }
-.error { color:var(--red); font-weight:600; }
-.empty { color:var(--mut); }
-.badge { font-size:.8rem; font-weight:700; padding:4px 8px; border-radius:99px; background:#eee; }
-.badge.critical { background:var(--red); color:#fff; }
-.badge.urgent { background:#f6c6a8; }
-footer { margin-top:24px; padding-top:12px; border-top:1px solid var(--line); }
-footer p { margin:0 0 10px; font-size:.85rem; }
-.actions .btn { font-size:.9rem; }
+body {
+  background: linear-gradient(180deg, #FDF2F4 0%, #FCE7EB 50%, #FDF2F4 100%);
+  color: #18181B;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hero Crimson Ruby-to-Scarlet Gradient with Bokeh Depth */
+.hero-ruby-bg {
+  background:
+    radial-gradient(circle at 72% 48%, rgba(255, 140, 155, 0.38) 0%, transparent 44%),
+    radial-gradient(circle at 18% 15%, rgba(244, 63, 94, 0.35) 0%, transparent 50%),
+    radial-gradient(circle at 90% 90%, rgba(109, 6, 20, 0.85) 0%, transparent 55%),
+    linear-gradient(135deg, #8E0819 0%, #C8132B 48%, #E11D48 100%);
+}
+
+/* Glossy Crimson Button Gradient */
+.btn-crimson-glossy {
+  background: linear-gradient(180deg, #E8233C 0%, #C51128 100%);
+  box-shadow: 0 8px 18px -4px rgba(200, 19, 43, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+.btn-crimson-glossy:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -4px rgba(200, 19, 43, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.btn-crimson-glossy:active {
+  transform: translateY(0px);
+}
+
+/* Soft Blush Community Banner Gradient */
+.mission-banner-bg {
+  background: linear-gradient(120deg, #FFE4E9 0%, #FFD5DF 52%, #FFC6D4 100%);
+}
+
+/* Animated Live ECG Heartbeat Path */
+@keyframes ecgPulseDraw {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.animate-ecg-line {
+  stroke-dasharray: 180;
+  animation: ecgPulseDraw 2.6s linear infinite;
+}
+
+/* Gentle Floating Animation for Hero Blood Bag & Heart */
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+.animate-float-slow {
+  animation: gentleFloat 4.2s ease-in-out infinite;
+}
+
+/* Smooth Tab Fade */
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-tab-in {
+  animation: tabFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Hide Horizontal Scrollbar */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

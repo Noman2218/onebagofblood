@@ -1,47 +1,52 @@
-// Data layer: saari Firestore calls sirf is file mein. UI ko Firebase ka pata nahi.
+// Data layer: saari Realtime Database calls sirf is file mein. UI ko Firebase ka pata nahi.
 import {
-  collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
-  query, where, serverTimestamp,
-} from 'firebase/firestore';
+  ref, get, set, push, update, serverTimestamp,
+} from 'firebase/database';
 import { db } from './firebase';
 import { rankDonors } from './matching';
 
 export async function registerDonor(d) {
-  const ref = doc(db, 'donors', d.phone); // phone = doc id, is liye duplicate nahi banta
-  if ((await getDoc(ref)).exists()) throw new Error('Ye number pehle se registered hai');
-  await setDoc(ref, { ...d, available: true, createdAt: serverTimestamp() });
+  const donorRef = ref(db, `donors/${d.phone}`); // phone = key, is liye duplicate nahi banta
+  if ((await get(donorRef)).exists()) throw new Error('Ye number pehle se registered hai');
+  await set(donorRef, { ...d, available: d.available ?? true, createdAt: serverTimestamp() });
 }
 
 export async function setAvailability(phone, available) {
-  const ref = doc(db, 'donors', phone);
-  if (!(await getDoc(ref)).exists()) throw new Error('Is number se koi donor nahi mila');
-  await updateDoc(ref, { available });
+  const donorRef = ref(db, `donors/${phone}`);
+  if (!(await get(donorRef)).exists()) throw new Error('Is number se koi donor nahi mila');
+  await update(donorRef, { available });
 }
 
 export async function searchDonors(group, area) {
-  const snap = await getDocs(query(collection(db, 'donors'), where('available', '==', true)));
-  return rankDonors(snap.docs.map((s) => s.data()), group, area);
+  const snap = await get(ref(db, 'donors'));
+  const list = snap.exists()
+    ? Object.values(snap.val()).filter((d) => d && d.available === true)
+    : [];
+  if (!group || group === 'All') return list;
+  return rankDonors(list, group, area);
 }
 
 export async function createRequest(r) {
-  await addDoc(collection(db, 'requests'), { ...r, status: 'open', createdAt: serverTimestamp() });
+  await set(push(ref(db, 'requests')), { ...r, status: 'open', createdAt: serverTimestamp() });
 }
 
 export async function listOpenRequests() {
-  const snap = await getDocs(query(collection(db, 'requests'), where('status', '==', 'open')));
+  const snap = await get(ref(db, 'requests'));
+  if (!snap.exists()) return [];
   const order = { critical: 0, urgent: 1, planned: 2 };
   const DAY2 = 48 * 3600 * 1000; // 48 ghante se purani requests hide
-  return snap.docs
-    .map((s) => {
-      const d = s.data();
-      return { id: s.id, ...d, ms: d.createdAt?.toMillis?.() ?? Date.now() };
-    })
-    .filter((r) => Date.now() - r.ms < DAY2)
+  return Object.entries(snap.val())
+    .map(([id, d]) => ({
+      id,
+      ...d,
+      ms: typeof d.createdAt === 'number' ? d.createdAt : Date.now(),
+    }))
+    .filter((r) => r.status === 'open' && Date.now() - r.ms < DAY2)
     .sort((a, b) => order[a.urgency] - order[b.urgency] || b.ms - a.ms);
 }
 
 export async function fulfillRequest(id) {
-  await updateDoc(doc(db, 'requests', id), { status: 'fulfilled' });
+  await update(ref(db, `requests/${id}`), { status: 'fulfilled' });
 }
 
 // Demo data: URL ke aakhir mein ?seed=1 lagao, button dikhega

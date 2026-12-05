@@ -10,8 +10,10 @@ export const AREAS = {
 export const AREA_LIST = Object.keys(AREAS);
 export const GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 export const phoneOk = (p) => /^03\d{9}$/.test(p);
-export const waLink = (phone, text = '') =>
-  `https://wa.me/92${phone.slice(1)}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+export const waLink = (phone, text = '') => {
+  const p = normalizePhone(String(phone ?? ''));
+  return `https://wa.me/92${p.slice(1)}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+};
 
 // +92 300 1234567, 0300-1234567, 923001234567 -> 03001234567
 export function normalizePhone(raw = '') {
