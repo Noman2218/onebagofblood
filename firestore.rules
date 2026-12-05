@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /donors/{phone} {
+      allow read: if true;
+      allow create: if
+        !exists(/databases/$(database)/documents/donors/$(phone)) &&
+        request.resource.data.keys().hasOnly(['name','phone','bloodGroup','area','lastDonated','available','createdAt']) &&
+        request.resource.data.phone == phone &&
+        phone.matches('^03[0-9]{9}$') &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60 &&
+        request.resource.data.bloodGroup in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] &&
+        request.resource.data.area is string && request.resource.data.area.size() <= 40 &&
+        (request.resource.data.lastDonated == null || request.resource.data.lastDonated is string) &&
+        request.resource.data.available == true &&
+        request.resource.data.createdAt == request.time;
+      allow update: if
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['available']) &&
+        request.resource.data.available is bool;
+      allow delete: if false;
+    }
+
+    match /requests/{id} {
+      allow read: if true;
+      allow create: if
+        request.resource.data.keys().hasOnly(['patientName','bloodGroup','hospital','area','units','contactPhone','urgency','status','createdAt']) &&
+        request.resource.data.bloodGroup in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] &&
+        request.resource.data.hospital is string &&
+        request.resource.data.hospital.size() >= 2 && request.resource.data.hospital.size() <= 80 &&
+        request.resource.data.area is string && request.resource.data.area.size() <= 40 &&
+        request.resource.data.patientName is string && request.resource.data.patientName.size() <= 60 &&
+        request.resource.data.units is int && request.resource.data.units >= 1 && request.resource.data.units <= 10 &&
+        request.resource.data.contactPhone.matches('^03[0-9]{9}$') &&
+        request.resource.data.urgency in ['critical','urgent','planned'] &&
+        request.resource.data.status == 'open' &&
+        request.resource.data.createdAt == request.time;
+      allow update: if
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        resource.data.status == 'open' && request.resource.data.status == 'fulfilled';
+      allow delete: if false;
+    }
+  }
+}
