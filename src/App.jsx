@@ -392,7 +392,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => navigateTo('find')}
-                      className="inline-flex items-center gap-2.5 bg-white hover:bg-blush-50 text-crimson-700 font-display font-extrabold text-sm sm:text-base px-6 sm:px-7 py-3 sm:py-3.5 rounded-full shadow-[0_10px_25px_rgba(95,6,18,0.35)] hover:scale-[1.02] active:scale-[0.99] transition-all cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-white hover:bg-blush-50 text-crimson-700 font-display font-extrabold text-sm sm:text-base px-6 sm:px-7 py-3 sm:py-3.5 rounded-full shadow-[0_10px_25px_rgba(95,6,18,0.35)] hover:scale-[1.02] active:scale-[0.99] transition-all cursor-pointer"
                     >
                       <svg className="w-4 h-4 sm:w-5 sm:h-5 text-crimson-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="11" cy="11" r="8" />
