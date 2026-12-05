@@ -11,6 +11,12 @@ export async function registerDonor(d) {
   await set(donorRef, { ...d, available: d.available ?? true, createdAt: serverTimestamp() });
 }
 
+export async function getDonorByPhone(phone) {
+  const snap = await get(ref(db, `donors/${phone}`));
+  if (!snap.exists()) throw new Error('Is number se koi donor nahi mila');
+  return snap.val();
+}
+
 export async function setAvailability(phone, available) {
   const donorRef = ref(db, `donors/${phone}`);
   if (!(await get(donorRef)).exists()) throw new Error('Is number se koi donor nahi mila');

@@ -3,7 +3,7 @@ import {
   AREA_LIST, GROUPS, normalizePhone, phoneOk, timeAgo, waLink,
 } from './constants';
 import {
-  createRequest, fulfillRequest, listOpenRequests, registerDonor, searchDonors, seedDemo, setAvailability,
+  createRequest, fulfillRequest, getDonorByPhone, listOpenRequests, registerDonor, searchDonors, seedDemo, setAvailability,
 } from './services';
 
 const BLOOD_PILLS = ['All', ...GROUPS];
@@ -24,6 +24,8 @@ export default function App() {
   const [helpReq, setHelpReq] = useState(null);
   const [showPostModal, setShowPostModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [lookupPhone, setLookupPhone] = useState('');
+  const [lookupLoading, setLookupLoading] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
   // Become a donor form state
@@ -1244,21 +1246,68 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <>
-                <p className="text-xs text-gray-600 mb-4">
-                  Agar aap ne abhi tak donor ke tor par register nahi kiya, toh neeche button par click karke apna Digital Donor Pass banayein.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowProfileModal(false);
-                    navigateTo('become');
+              <div className="space-y-4">
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const p = normalizePhone(lookupPhone);
+                    if (!phoneOk(p)) {
+                      showToast('Sahi mobile number daalein (e.g. 0300-1234567)');
+                      return;
+                    }
+                    setLookupLoading(true);
+                    try {
+                      const donor = await getDonorByPhone(p);
+                      setRegisteredCard(donor);
+                      localStorage.setItem('obob_donor_profile', JSON.stringify(donor));
+                      setLookupPhone('');
+                      showToast(`Khush aamdeed ${donor.name}!`);
+                    } catch (err) {
+                      showToast(err.message || 'Donor nahi mila.');
+                    } finally {
+                      setLookupLoading(false);
+                    }
                   }}
-                  className="w-full btn-crimson-glossy text-white font-display font-bold text-xs sm:text-sm py-3 rounded-full cursor-pointer"
+                  className="space-y-2.5"
                 >
-                  Become a Donor →
-                </button>
-              </>
+                  <label className="block text-xs font-bold text-gray-700">
+                    Pehle se registered hain? Phone number daalein:
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="tel"
+                      required
+                      value={lookupPhone}
+                      onChange={(e) => setLookupPhone(e.target.value)}
+                      placeholder="0300-1234567"
+                      className="flex-1 rounded-xl border border-blush-300 px-3.5 py-2 text-sm focus:outline-none focus:border-crimson-600"
+                    />
+                    <button
+                      type="submit"
+                      disabled={lookupLoading}
+                      className="px-4 py-2 rounded-xl btn-crimson-glossy text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                    >
+                      {lookupLoading ? '...' : 'Open'}
+                    </button>
+                  </div>
+                </form>
+
+                <div className="pt-3 border-t border-blush-200">
+                  <p className="text-xs text-gray-600 mb-3">
+                    Naye donor hain? Apna Digital Donor Pass banayein:
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowProfileModal(false);
+                      navigateTo('become');
+                    }}
+                    className="w-full py-2.5 rounded-full border border-blush-400 text-crimson-700 font-display font-bold text-xs sm:text-sm hover:bg-blush-50 cursor-pointer"
+                  >
+                    Become a Donor →
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>
