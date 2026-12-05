@@ -290,7 +290,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col">
       {/* 1. TOP NAVIGATION HEADER */}
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-blush-300/70 shadow-[0_4px_20px_-6px_rgba(217,27,50,0.08)]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 min-h-[68px] py-2 sm:py-0 sm:h-[72px] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => navigateTo('home')}
@@ -311,7 +311,7 @@ export default function App() {
               </svg>
             </div>
             <div>
-              <h1 className="font-display font-extrabold text-[17px] sm:text-xl tracking-tight text-gray-900 leading-none">
+              <h1 className="font-display font-extrabold text-[15px] sm:text-xl tracking-tight text-gray-900 leading-none whitespace-nowrap">
                 One Bag of <span className="text-crimson-700">Blood</span>
               </h1>
               <p className="text-[11px] sm:text-xs font-medium text-gray-500 mt-1 tracking-wide">
