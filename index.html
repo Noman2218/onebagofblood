@@ -18,7 +18,8 @@
 
     <!-- Tailwind Custom Theme -->
     <script>
-      tailwind.config = {
+      if (typeof tailwind !== 'undefined') {
+        tailwind.config = {
         theme: {
           extend: {
             fontFamily: {
@@ -51,6 +52,7 @@
           },
         },
       };
+      }
     </script>
   </head>
   <body class="min-h-screen flex flex-col pb-24">
