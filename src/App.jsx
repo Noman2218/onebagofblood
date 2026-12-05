@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  AREA_LIST, GROUPS, normalizePhone, phoneOk, timeAgo, waLink,
+  AREA_LIST, GROUPS, KARACHI_BLOOD_BANKS, distanceKm, mapsRouteUrl, normalizePhone, phoneOk, timeAgo, waLink,
 } from './constants';
 import {
   createRequest, fulfillRequest, getDonorByPhone, listOpenRequests, registerDonor, searchDonors, seedDemo, setAvailability,
@@ -58,6 +58,30 @@ export default function App() {
   const [seedMsg, setSeedMsg] = useState('');
   const showSeed = new URLSearchParams(location.search).has('seed');
 
+  // Live GPS location for Blood Banks route
+  const [userLoc, setUserLoc] = useState(null);
+  const [locLoading, setLocLoading] = useState(false);
+
+  const detectLocation = () => {
+    if (!navigator.geolocation) {
+      showToast('Aap ke browser mein GPS location supported nahi hai.');
+      return;
+    }
+    setLocLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocLoading(false);
+        showToast('Aap ki live location detect ho gayi!');
+      },
+      () => {
+        setLocLoading(false);
+        showToast('Location permission allow karein taake qareebi Blood Bank aur route dikh sake.');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3400);
@@ -98,6 +122,7 @@ export default function App() {
 
   const navigateTo = (view) => {
     setActiveView(view);
+    if (view === 'banks' && !userLoc) detectLocation();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -952,6 +977,87 @@ export default function App() {
           </div>
         )}
 
+        {/* VIEW 5: KARACHI BLOOD BANKS + LIVE ROUTE */}
+        {activeView === 'banks' && (
+          <div className="animate-tab-in space-y-4 sm:space-y-6">
+            <section className="bg-white rounded-[26px] p-5 sm:p-7 shadow-rose-card border border-blush-300/90">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-crimson-700 bg-blush-100 px-2.5 py-0.5 rounded-full mb-1">
+                    24/7 Emergency Centers
+                  </span>
+                  <h2 className="font-display font-extrabold text-xl sm:text-2xl text-gray-900">
+                    Karachi Blood Banks &amp; Live Route
+                  </h2>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+                    {userLoc
+                      ? 'Aap ki live location ke hisab se sab se qareebi Blood Banks upar dikhaye ja rahe hain.'
+                      : 'Apni live location allow karein taake qareeb tareen Blood Bank aur uska route mil sake.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={detectLocation}
+                  disabled={locLoading}
+                  className="btn-crimson-glossy inline-flex items-center justify-center gap-2 text-white font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full cursor-pointer shrink-0 disabled:opacity-60"
+                >
+                  <span>{locLoading ? 'Detecting...' : userLoc ? '✓ Location Updated' : '📍 Use My Live Location'}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {[...KARACHI_BLOOD_BANKS]
+                  .map((b) => ({
+                    ...b,
+                    km: userLoc ? distanceKm(userLoc.lat, userLoc.lng, b.lat, b.lng) : null,
+                  }))
+                  .sort((a, b) => (a.km ?? 999) - (b.km ?? 999))
+                  .map((bank) => (
+                    <div
+                      key={bank.name}
+                      className="rounded-2xl bg-blush-50/75 hover:bg-white border border-blush-300 p-4 flex flex-col justify-between gap-3 transition-all hover:shadow-md"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-display font-extrabold text-sm sm:text-base text-gray-900">
+                            {bank.name}
+                          </h3>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                            {bank.hours}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-600 mt-1">
+                          📍 {bank.area}
+                          {bank.km !== null && (
+                            <span className="ml-2 font-bold text-crimson-700">• {bank.km.toFixed(1)} km door</span>
+                          )}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-blush-200">
+                        <a
+                          href={`tel:${bank.phone}`}
+                          className="py-2 px-3 rounded-full bg-blush-100 hover:bg-blush-200 text-crimson-700 border border-blush-300 font-bold text-xs text-center"
+                        >
+                          Call ({bank.phone})
+                        </a>
+                        <a
+                          href={mapsRouteUrl(bank, userLoc)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="py-2 px-3 rounded-full btn-crimson-glossy text-white font-bold text-xs text-center"
+                        >
+                          Get Route →
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </section>
+          </div>
+        )}
+
         {/* FOOTER + ?seed=1 */}
         <footer className="text-center pt-1 pb-4 px-2 space-y-2">
           <p className="text-xs text-gray-500">
@@ -984,12 +1090,13 @@ export default function App() {
 
       {/* STICKY BOTTOM NAVIGATION BAR */}
       <nav aria-label="Primary Bottom Navigation" className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-blush-300/80 shadow-[0_-8px_24px_-6px_rgba(217,27,50,0.09)]">
-        <div className="max-w-2xl mx-auto px-2 sm:px-6 grid grid-cols-4 h-16 sm:h-[68px]">
+        <div className="max-w-2xl mx-auto px-1 sm:px-6 grid grid-cols-5 h-16 sm:h-[68px]">
           {[
             ['home', 'Home', <path key="h" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />],
             ['find', 'Find Donor', <><circle key="f1" cx="11" cy="11" r="8" /><line key="f2" x1="21" y1="21" x2="16.65" y2="16.65" /></>],
             ['requests', 'Requests', <path key="r" d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />],
-            ['become', 'Become a Donor', <path key="b" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />],
+            ['banks', 'Blood Banks', <path key="bk" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />],
+            ['become', 'Donate', <path key="b" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />],
           ].map(([id, label, icon]) => {
             const active = activeView === id;
             const isStroke = id === 'find';
