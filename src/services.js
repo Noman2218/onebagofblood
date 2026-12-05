@@ -3,6 +3,7 @@ import {
   ref, get, set, push, update, serverTimestamp,
 } from 'firebase/database';
 import { db } from './firebase';
+import { normalizePhone } from './constants';
 import { rankDonors } from './matching';
 
 export async function registerDonor(d) {
@@ -18,7 +19,8 @@ export async function getDonorByPhone(phone) {
 }
 
 export async function setAvailability(phone, available) {
-  const donorRef = ref(db, `donors/${phone}`);
+  const p = normalizePhone(String(phone ?? ''));
+  const donorRef = ref(db, `donors/${p}`);
   if (!(await get(donorRef)).exists()) throw new Error('Is number se koi donor nahi mila');
   await update(donorRef, { available });
 }
