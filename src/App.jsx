@@ -86,6 +86,16 @@ export default function App() {
     loadData();
   }, [selectedBloodFilter, selectedGlobalArea]);
 
+  useEffect(() => {
+    if (!registeredCard?.phone) return;
+    getDonorByPhone(normalizePhone(String(registeredCard.phone)))
+      .then((fresh) => {
+        setRegisteredCard(fresh);
+        localStorage.setItem('obob_donor_profile', JSON.stringify(fresh));
+      })
+      .catch(() => {});
+  }, [showProfileModal]);
+
   const navigateTo = (view) => {
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1244,6 +1254,17 @@ export default function App() {
                     {registeredCard.available ? 'Turn OFF' : 'Turn ON'}
                   </button>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRegisteredCard(null);
+                    localStorage.removeItem('obob_donor_profile');
+                    showToast('Sign out ho gaye.');
+                  }}
+                  className="w-full py-2.5 rounded-full border border-blush-400 text-crimson-700 font-display font-bold text-xs hover:bg-blush-50 cursor-pointer"
+                >
+                  Sign Out
+                </button>
               </div>
             ) : (
               <div className="space-y-4">
